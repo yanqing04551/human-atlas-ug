@@ -1,10 +1,14 @@
-import names from './names-zh.json';
+import namesZh from './names-zh.json' with {type:'json'};
+import namesUg from './names-ug.json' with {type:'json'};
+import type {Lang} from './i18n';
 
-const translations:Record<string,string> = names;
-export function chineseName(name:string):string {
- return translations[name.toLowerCase()] ?? name;
+const translations:{zh:Record<string,string>;ug:Record<string,string>}={zh:namesZh,ug:namesUg};
+export function localizedName(name:string,lang:Lang):string{
+ if(lang==='en')return name;
+ const key=name.toLowerCase();
+ return translations[lang][key]??name;
 }
-export function matchesName(item:{id:string;name:string},query:string):boolean {
+export function matchesName(item:{id:string;name:string},query:string,lang:Lang='en'):boolean{
  const term=query.trim().toLowerCase();
- return chineseName(item.name).includes(term)||item.name.toLowerCase().includes(term)||item.id.toLowerCase().includes(term);
+ return localizedName(item.name,lang).toLowerCase().includes(term)||item.name.toLowerCase().includes(term)||item.id.toLowerCase().includes(term);
 }
